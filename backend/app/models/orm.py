@@ -85,3 +85,52 @@ class EvidenceItem(Base):
     stance = Column(String, nullable=False)  # supports | contradicts | gap
 
     hypothesis = relationship("Hypothesis", back_populates="evidence")
+
+
+class FieldReport(Base):
+    """A report submitted by a person, plus the structured signal extracted from it."""
+
+    __tablename__ = "field_reports"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    text = Column(Text, nullable=False)
+    place = Column(String, nullable=False)
+    source = Column(String, nullable=False, default="citizen")  # citizen | sample
+    reported_at = Column(DateTime, default=datetime.utcnow, index=True)
+    # extracted structure
+    language = Column(String, default="EN")           # EN | HI | OR | OTHER
+    signal_type = Column(String, default="noise")     # smell | foam_discoloration | dead_fish | livestock_illness | noise
+    severity = Column(Integer, default=1)             # 1 low .. 3 high
+    summary_en = Column(Text, default="")
+    extractor = Column(String, default="rules")       # openai | rules
+    extractor_note = Column(String, default="")
+
+
+class DataReading(Base):
+    """A real reading loaded from a public API or an uploaded file (feature: real data loading)."""
+
+    __tablename__ = "data_readings"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    source = Column(String, nullable=False, index=True)  # e.g. "open-meteo" or "upload:my_file.csv"
+    station = Column(String, nullable=False, index=True)
+    parameter = Column(String, nullable=False, index=True)
+    value = Column(Float, nullable=False)
+    unit = Column(String, default="")
+    recorded_at = Column(DateTime, nullable=False, index=True)
+
+
+class SensorReading(Base):
+    """One reading pushed by a live sensor (or the labelled simulator) (feature: live sensor feed)."""
+
+    __tablename__ = "sensor_readings"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    sensor_id = Column(String, nullable=False, index=True)
+    place = Column(String, nullable=False, index=True)
+    parameter = Column(String, nullable=False)
+    value = Column(Float, nullable=False)
+    unit = Column(String, default="")
+    recorded_at = Column(DateTime, default=datetime.utcnow, index=True)
+    source = Column(String, default="live")  # live | simulated
+    status = Column(String, default="ok")  # ok | breach

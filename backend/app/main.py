@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import os
 
 from app.core.db import Base, engine
-from app.routers import datasets, investigations
+from app.routers import datasets, investigations, field, data, sensors
 from app import seed as seed_module
 
 app = FastAPI(
@@ -27,6 +27,9 @@ app.add_middleware(
 Base.metadata.create_all(bind=engine)
 app.include_router(datasets.router)
 app.include_router(investigations.router)
+app.include_router(field.router)
+app.include_router(data.router)
+app.include_router(sensors.router)
 
 
 @app.on_event("startup")
